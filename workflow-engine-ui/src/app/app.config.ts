@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 import { FormioAppConfig, FormioModule } from '@formio/angular';
 
 import { routes } from './app.routes';
+import { environment } from '../environments/environment';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
   provideKeycloak,
@@ -18,11 +19,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
 
     provideKeycloak({
-      config: {
-        url: 'http://localhost:3000',
-        realm: 'workflow-engine',
-        clientId: 'workflow-engine-ui'
-      },
+      config: environment.keycloak,
       initOptions: {
         onLoad: 'check-sso',
         silentCheckSsoRedirectUri: window.location.origin + '/assets/silent-check-sso.html'
@@ -40,7 +37,8 @@ export const appConfig: ApplicationConfig = {
     {
       provide: INCLUDE_BEARER_TOKEN_INTERCEPTOR_CONFIG,
       useValue: [
-        { urlPattern: /^http:\/\/localhost:8000\/.*/i } // placeholder until FastAPI exists
+        // Attach the bearer token only to calls to our own backend
+        { urlPattern: new RegExp('^' + environment.apiUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(/.*)?$', 'i') }
       ]
     },
 

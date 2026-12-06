@@ -1,0 +1,44 @@
+{
+  "realm": "workflow-engine",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "roles": {
+    "realm": [
+      {
+        "name": "workflow-admin",
+        "description": "Can create/edit forms and workflow templates"
+      },
+      {
+        "name": "compliance-lead",
+        "description": "Reviewer role for compliance approval steps"
+      },
+      {
+        "name": "practice-owner",
+        "description": "Reviewer role for final approval steps"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "workflow-engine-ui",
+      "name": "Workflow Engine UI",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "https://app.sudokey.in/*"
+      ],
+      "webOrigins": [
+        "https://app.sudokey.in"
+      ],
+      "attributes": {
+        "post.logout.redirect.uris": "https://app.sudokey.in/*",
+        "pkce.code.challenge.method": "S256"
+      }
+    }
+  ],
+  "bruteForceProtected": true
+}

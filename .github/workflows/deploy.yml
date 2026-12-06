@@ -1,0 +1,81 @@
+name: Build and deploy
+
+# Builds the Keycloak and UI images, pushes them to Artifact Registry,
+# then commits the new tag to deploy/k8s/kustomization.yaml.
+# Argo CD sees that commit and rolls the cluster forward.
+on:
+  push:
+    branches: [main]
+    paths:
+      - keycloak/**
+      - workflow-engine-ui/**
+      - .github/workflows/deploy.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-main
+  cancel-in-progress: false
+
+env:
+  REGION: asia-south1
+  REGISTRY: asia-south1-docker.pkg.dev/${{ vars.GCP_PROJECT_ID }}/workflow
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # commit the image tag bump
+      id-token: write # Workload Identity Federation
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_SA_EMAIL }}
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Configure Docker for Artifact Registry
+        run: gcloud auth configure-docker "${REGION}-docker.pkg.dev" --quiet
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Set image tag
+        run: echo "TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Build and push Keycloak
+        uses: docker/build-push-action@v6
+        with:
+          context: keycloak
+          push: true
+          tags: ${{ env.REGISTRY }}/keycloak:${{ env.TAG }}
+          cache-from: type=gha,scope=keycloak
+          cache-to: type=gha,mode=max,scope=keycloak
+
+      - name: Build and push UI
+        uses: docker/build-push-action@v6
+        with:
+          context: workflow-engine-ui
+          push: true
+          build-args: BUILD_CONFIGURATION=production
+          tags: ${{ env.REGISTRY }}/workflow-ui:${{ env.TAG }}
+          cache-from: type=gha,scope=ui
+          cache-to: type=gha,mode=max,scope=ui
+
+      - name: Point the manifests at the new images
+        working-directory: deploy/k8s
+        run: |
+          curl -sSL "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.4.3/kustomize_v5.4.3_linux_amd64.tar.gz" | tar xz
+          ./kustomize edit set image "keycloak=${REGISTRY}/keycloak:${TAG}"
+          ./kustomize edit set image "workflow-ui=${REGISTRY}/workflow-ui:${TAG}"
+          rm kustomize
+
+      - name: Commit tag bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy/k8s/kustomization.yaml
+          git commit -m "deploy: images ${TAG}" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main

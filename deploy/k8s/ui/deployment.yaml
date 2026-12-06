@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workflow-ui
+  labels:
+    app: workflow-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: workflow-ui
+  template:
+    metadata:
+      labels:
+        app: workflow-ui
+    spec:
+      containers:
+        - name: nginx
+          image: workflow-ui # rewritten by kustomization.yaml
+          ports:
+            - name: http
+              containerPort: 80
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 30
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: workflow-ui
+  annotations:
+    cloud.google.com/neg: '{"ingress": true}'
+spec:
+  type: ClusterIP
+  selector:
+    app: workflow-ui
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
