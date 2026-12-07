@@ -1,0 +1,60 @@
+# One Google external HTTPS load balancer for every hostname.
+# Static IP "workflow-ip" is reserved by deploy/gcp/setup.sh; point the DNS A records at it.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: workflow
+  annotations:
+    kubernetes.io/ingress.class: gce
+    kubernetes.io/ingress.global-static-ip-name: workflow-ip
+    networking.gke.io/managed-certificates: workflow-cert
+    networking.gke.io/v1beta1.FrontendConfig: workflow
+spec:
+  rules:
+    - host: auth.sudokey.in
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: keycloak
+                port:
+                  name: http
+    - host: workflow.sudokey.in
+      http:
+        paths:
+          # Uncomment once the FastAPI backend is deployed:
+          # - path: /api
+          #   pathType: Prefix
+          #   backend:
+          #     service:
+          #       name: workflow-api
+          #       port:
+          #         name: http
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: workflow-ui
+                port:
+                  name: http
+---
+# Google-managed TLS certificate (auto-renewing). Becomes Active once DNS points at the static IP.
+apiVersion: networking.gke.io/v1
+kind: ManagedCertificate
+metadata:
+  name: workflow-cert
+spec:
+  domains:
+    - auth.sudokey.in
+    - workflow.sudokey.in
+---
+apiVersion: networking.gke.io/v1beta1
+kind: FrontendConfig
+metadata:
+  name: workflow
+spec:
+  redirectToHttps:
+    enabled: true
+  sslPolicy: workflow-tls # modern TLS policy created by setup.sh

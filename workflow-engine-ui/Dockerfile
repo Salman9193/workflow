@@ -9,7 +9,9 @@ RUN npm ci --legacy-peer-deps=false
 
 # Copy source and build production bundle
 COPY . .
-RUN npm run build -- --configuration production
+# production -> auth.sudokey.in / workflow.sudokey.in; development -> localhost
+ARG BUILD_CONFIGURATION=production
+RUN npm run build -- --configuration ${BUILD_CONFIGURATION}
 
 # ---- Serve stage ----
 FROM nginx:1.27-alpine AS serve

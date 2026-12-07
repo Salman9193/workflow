@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: workflow
+
+resources:
+  - keycloak/deployment.yaml
+  - keycloak/service.yaml
+  - ui/deployment.yaml
+  - ingress.yaml
+
+configMapGenerator:
+  - name: keycloak-realm
+    files:
+      - keycloak/realm-workflow-engine.json
+
+# CI (.github/workflows/deploy.yml) rewrites newName/newTag on every push to main.
+images:
+  - name: keycloak
+    newName: asia-south1-docker.pkg.dev/PROJECT_ID/workflow/keycloak
+    newTag: latest
+  - name: workflow-ui
+    newName: asia-south1-docker.pkg.dev/PROJECT_ID/workflow/workflow-ui
+    newTag: latest

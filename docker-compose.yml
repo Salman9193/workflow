@@ -4,11 +4,13 @@ services:
       context: ./keycloak
       dockerfile: Dockerfile
     container_name: workflow-engine-keycloak
+    # Local dev: run in dev mode with file-based storage.
+    # The same image runs `start --optimized` against Cloud SQL in GKE.
+    command: ["start-dev", "--import-realm"]
     environment:
-      KEYCLOAK_ADMIN: admin
-      KEYCLOAK_ADMIN_PASSWORD: admin
-      # H2 file-based storage is fine for local dev; swap to a Postgres
-      # service + KC_DB=postgres env vars before this goes anywhere real.
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+      KC_DB: dev-file
       KC_HEALTH_ENABLED: "true"
     ports:
       - "3000:8080"
@@ -24,7 +26,9 @@ services:
   # app:
   #   build:
   #     context: ./workflow-engine-ui
-  #     dockerfile: Dockerfile 
+  #     dockerfile: Dockerfile
+  #     args:
+  #       BUILD_CONFIGURATION: development
   #   container_name: workflow-engine-app
   #   ports:
   #     - "8080:80"
