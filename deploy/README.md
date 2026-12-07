@@ -3,7 +3,7 @@
 ```
                     ┌─ auth.sudokey.in ─► Keycloak (GKE) ──┐
 Internet ─► Google HTTPS LB (static IP, managed TLS)        ├─► Cloud SQL Postgres (private IP)
-                    └─ app.sudokey.in ──► Angular UI (GKE)  │      dbs: keycloak, workflow
+                    └─ workflow.sudokey.in ──► Angular UI (GKE)  │      dbs: keycloak, workflow
                          └─ /api ─────► FastAPI (later) ────┘
 GitHub push ─► Actions builds images ─► Artifact Registry
             └► commits new tag to deploy/k8s ─► Argo CD syncs the cluster
@@ -30,7 +30,7 @@ Region: `asia-south1` (Mumbai). Everything lives in one GCP project.
    PROJECT_ID=<your-project-id> ./deploy/gcp/setup.sh
    ```
    It prints the load-balancer IP, three GitHub variables and the Keycloak admin password. Save them.
-3. **DNS**: at your sudokey.in DNS provider, add A records `auth` and `app` pointing to the printed IP.
+3. **DNS**: at your sudokey.in DNS provider, add A records `auth` and `workflow` pointing to the printed IP.
 4. **GitHub**: Settings → Secrets and variables → Actions → **Variables**. Add `GCP_PROJECT_ID`, `GCP_WIF_PROVIDER` and `GCP_SA_EMAIL`.
 5. **Build images**: push to `main`, or run *Build and deploy* from the Actions tab. When it's done, `deploy/k8s/kustomization.yaml` holds real image names.
 6. **Hand over to Argo CD**:
@@ -40,7 +40,7 @@ Region: `asia-south1` (Mumbai). Everything lives in one GCP project.
    ```
    The certificate goes `Provisioning` → `Active` within about 15–60 minutes of DNS resolving. Until then HTTPS fails, which is expected.
 7. Open `https://auth.sudokey.in/admin` and log in with the bootstrap admin. Create a permanent admin and delete the bootstrap one. In the `workflow-engine` realm, create real users and assign roles.
-8. Open `https://app.sudokey.in`.
+8. Open `https://workflow.sudokey.in`.
 
 ## Day to day
 
@@ -52,7 +52,7 @@ Region: `asia-south1` (Mumbai). Everything lives in one GCP project.
 
 1. Add `backend/` with a Dockerfile, plus a build step in `deploy.yml` that mirrors the UI step.
 2. Add `deploy/k8s/api/deployment.yaml` (Service `workflow-api`, port name `http`) and list it in `kustomization.yaml`.
-3. Uncomment the `/api` path in `k8s/ingress.yaml`. The UI already sends the Keycloak bearer token to `https://app.sudokey.in/api`.
+3. Uncomment the `/api` path in `k8s/ingress.yaml`. The UI already sends the Keycloak bearer token to `https://workflow.sudokey.in/api`.
 4. Database: `workflow` already exists on the Cloud SQL instance. Create a user (`gcloud sql users create workflow --instance=workflow-pg --password=...`) and a `workflow-db` secret, the same way `keycloak-db` is created in `setup.sh`.
 5. Validate tokens against `https://auth.sudokey.in/realms/workflow-engine` (JWKS at `/protocol/openid-connect/certs`). Check the `realm_access.roles` claim.
 

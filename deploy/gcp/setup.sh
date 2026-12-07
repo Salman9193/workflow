@@ -136,7 +136,7 @@ cat <<EOF
 =====================================================================
  1. DNS at your sudokey.in provider - add two A records:
       auth.sudokey.in  ->  $LB_IP
-      app.sudokey.in   ->  $LB_IP
+      workflow.sudokey.in   ->  $LB_IP
 
  2. GitHub repo -> Settings -> Secrets and variables -> Actions -> Variables:
       GCP_PROJECT_ID   = $PROJECT_ID

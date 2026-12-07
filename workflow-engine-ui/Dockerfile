@@ -9,7 +9,7 @@ RUN npm ci --legacy-peer-deps=false
 
 # Copy source and build production bundle
 COPY . .
-# production -> auth.sudokey.in / app.sudokey.in; development -> localhost
+# production -> auth.sudokey.in / workflow.sudokey.in; development -> localhost
 ARG BUILD_CONFIGURATION=production
 RUN npm run build -- --configuration ${BUILD_CONFIGURATION}
 

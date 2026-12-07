@@ -21,7 +21,7 @@ spec:
                 name: keycloak
                 port:
                   name: http
-    - host: app.sudokey.in
+    - host: workflow.sudokey.in
       http:
         paths:
           # Uncomment once the FastAPI backend is deployed:
@@ -48,7 +48,7 @@ metadata:
 spec:
   domains:
     - auth.sudokey.in
-    - app.sudokey.in
+    - workflow.sudokey.in
 ---
 apiVersion: networking.gke.io/v1beta1
 kind: FrontendConfig

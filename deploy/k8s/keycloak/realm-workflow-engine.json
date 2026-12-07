@@ -29,13 +29,13 @@
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "redirectUris": [
-        "https://app.sudokey.in/*"
+        "https://workflow.sudokey.in/*"
       ],
       "webOrigins": [
-        "https://app.sudokey.in"
+        "https://workflow.sudokey.in"
       ],
       "attributes": {
-        "post.logout.redirect.uris": "https://app.sudokey.in/*",
+        "post.logout.redirect.uris": "https://workflow.sudokey.in/*",
         "pkce.code.challenge.method": "S256"
       }
     }

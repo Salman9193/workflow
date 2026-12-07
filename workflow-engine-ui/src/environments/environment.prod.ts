@@ -1,4 +1,4 @@
-// Production build (GKE): UI at https://app.sudokey.in, Keycloak at https://auth.sudokey.in.
+// Production build (GKE): UI at https://workflow.sudokey.in, Keycloak at https://auth.sudokey.in.
 // The FastAPI backend will be served on the same origin under /api (see deploy/k8s/ingress.yaml).
 export const environment = {
   production: true,
@@ -7,5 +7,5 @@ export const environment = {
     realm: 'workflow-engine',
     clientId: 'workflow-engine-ui'
   },
-  apiUrl: 'https://app.sudokey.in/api'
+  apiUrl: 'https://workflow.sudokey.in/api'
 };
