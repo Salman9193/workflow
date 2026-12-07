@@ -72,7 +72,7 @@ if ! exists gcloud container clusters describe "$CLUSTER" --zone "$ZONE"; then
     --machine-type=e2-standard-2 --disk-type=pd-balanced --disk-size=50 \
     --num-nodes=1 --enable-autoscaling --min-nodes=1 --max-nodes=3 \
     --service-account="$NODE_SA" --workload-pool="${PROJECT_ID}.svc.id.goog" \
-    --enable-shielded-nodes --shielded-secure-boot
+    --enable-shielded-nodes --shielded-secure-boot --shielded-integrity-monitoring
 fi
 gcloud container clusters get-credentials "$CLUSTER" --zone "$ZONE"
 
